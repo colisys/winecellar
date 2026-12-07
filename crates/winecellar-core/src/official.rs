@@ -7,12 +7,13 @@ use crate::settings::write_atomic;
 use crate::tap::TapMeta;
 
 const TAP: &str = include_str!("../../../taps/official/tap.toml");
-const RA2_DDRAW: &str = include_str!("../../../taps/official/Formula/ra2-rust-ddraw.toml");
-const HELLO_WINE: &str = include_str!("../../../taps/official/Formula/hello-wine.toml");
-const DDRAW_INI: &str = include_str!("../../../taps/official/Formula/assets/ddraw.ini");
-const HELLO_TXT: &str = include_str!("../../../taps/official/Formula/assets/hello.txt");
-const HELLO_PATCH: &str = include_str!("../../../taps/official/Formula/patches/0001-hello.patch");
-const GAME_ICON: &[u8] = include_bytes!("../../../taps/official/Formula/assets/game.png");
+const RA2_FORMULA: &str = include_str!("../../../taps/official/ra2-rust-ddraw/formula.toml");
+const HELLO_FORMULA: &str = include_str!("../../../taps/official/hello-wine/formula.toml");
+const DDRAW_INI: &str = include_str!("../../../taps/official/ra2-rust-ddraw/assets/ddraw.ini");
+const HELLO_TXT: &str = include_str!("../../../taps/official/hello-wine/assets/hello.txt");
+const HELLO_PATCH: &str =
+    include_str!("../../../taps/official/hello-wine/patches/0001-hello.patch");
+const GAME_ICON: &[u8] = include_bytes!("../../../taps/official/ra2-rust-ddraw/assets/game.png");
 
 /// Materialize the built-in official tap under `~/.local/share/winecellar/Taps`.
 /// Official files are managed by WineCellar and rewritten on startup so a
@@ -26,10 +27,19 @@ pub fn install(paths: &Paths, reporter: &dyn Reporter) -> Result<()> {
         )));
         return Ok(());
     }
-    let formula_dir = root.join("Formula");
-    let assets = formula_dir.join("assets");
-    let patches = formula_dir.join("patches");
-    for dir in [&root, &formula_dir, &assets, &patches] {
+    let hello = root.join("hello-wine");
+    let hello_assets = hello.join("assets");
+    let hello_patches = hello.join("patches");
+    let ra2 = root.join("ra2-rust-ddraw");
+    let ra2_assets = ra2.join("assets");
+    for dir in [
+        &root,
+        &hello,
+        &hello_assets,
+        &hello_patches,
+        &ra2,
+        &ra2_assets,
+    ] {
         std::fs::create_dir_all(dir).at(dir)?;
     }
 
@@ -60,15 +70,15 @@ pub fn install(paths: &Paths, reporter: &dyn Reporter) -> Result<()> {
             }
         }
     }
+    write_if_changed(&hello.join("formula.toml"), HELLO_FORMULA.as_bytes())?;
+    write_if_changed(&hello_assets.join("hello.txt"), HELLO_TXT.as_bytes())?;
     write_if_changed(
-        &formula_dir.join("ra2-rust-ddraw.toml"),
-        RA2_DDRAW.as_bytes(),
+        &hello_patches.join("0001-hello.patch"),
+        HELLO_PATCH.as_bytes(),
     )?;
-    write_if_changed(&formula_dir.join("hello-wine.toml"), HELLO_WINE.as_bytes())?;
-    write_if_changed(&assets.join("ddraw.ini"), DDRAW_INI.as_bytes())?;
-    write_if_changed(&assets.join("hello.txt"), HELLO_TXT.as_bytes())?;
-    write_if_changed(&assets.join("game.png"), GAME_ICON)?;
-    write_if_changed(&patches.join("0001-hello.patch"), HELLO_PATCH.as_bytes())?;
+    write_if_changed(&ra2.join("formula.toml"), RA2_FORMULA.as_bytes())?;
+    write_if_changed(&ra2_assets.join("ddraw.ini"), DDRAW_INI.as_bytes())?;
+    write_if_changed(&ra2_assets.join("game.png"), GAME_ICON)?;
     reporter.report(Event::Log(format!(
         "official tap ready at {}",
         root.display()
@@ -95,7 +105,7 @@ mod tests {
 
     #[test]
     fn embedded_formulas_validate() {
-        for text in [RA2_DDRAW, HELLO_WINE] {
+        for text in [RA2_FORMULA, HELLO_FORMULA] {
             let formula: crate::formula::Formula = toml::from_str(text).unwrap();
             formula.validate().unwrap();
         }

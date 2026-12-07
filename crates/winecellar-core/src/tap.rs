@@ -139,9 +139,9 @@ impl TapStore {
         let source = source
             .canonicalize()
             .map_err(|_| Error::TapNotFound(source.display().to_string()))?;
-        if !source.join("Formula").is_dir() && !source.join("formula").is_dir() {
+        if !is_tap(&source) {
             return Err(Error::Other(format!(
-                "{} is not a tap (missing Formula/ directory)",
+                "{} is not a tap (no formula folders)",
                 source.display()
             )));
         }
@@ -223,10 +223,10 @@ impl TapStore {
             }
             return Err(err);
         }
-        if !dest.join("Formula").is_dir() && !dest.join("formula").is_dir() {
+        if !is_tap(&dest) {
             let _ = std::fs::remove_dir_all(&dest);
             return Err(Error::Other(format!(
-                "{url} is not a tap (missing Formula/ directory)"
+                "{url} is not a tap (no formula folders)"
             )));
         }
         let mut meta = load_meta(&dest, &tap_name).unwrap_or(TapMeta {
@@ -368,7 +368,7 @@ impl TapStore {
             let _ = write_state(&tap.path, &tap.meta);
             return Err(err);
         }
-        if !tmp.join("Formula").is_dir() && !tmp.join("formula").is_dir() {
+        if !is_tap(&tmp) {
             let _ = remove_path(&tmp);
             crate::official::install(&self.paths, reporter)?;
             let _ = write_state(&tap.path, &tap.meta);
@@ -404,20 +404,7 @@ impl TapStore {
     pub fn formulas(&self) -> Result<Vec<TapFormula>> {
         let mut out = Vec::new();
         for tap in self.list()? {
-            let formula_dir = if tap.path.join("Formula").is_dir() {
-                tap.path.join("Formula")
-            } else {
-                tap.path.join("formula")
-            };
-            if !formula_dir.is_dir() {
-                continue;
-            }
-            for entry in std::fs::read_dir(&formula_dir).at(&formula_dir)? {
-                let entry = entry.at(&formula_dir)?;
-                let path = entry.path();
-                if path.extension().and_then(|s| s.to_str()) != Some("toml") {
-                    continue;
-                }
+            for path in formula_files(&tap.path)? {
                 match load_formula(&path) {
                     Ok(loaded) => out.push(TapFormula {
                         tap: tap.meta.name.clone(),
@@ -500,6 +487,110 @@ fn valid_tap_name(name: &str) -> bool {
         && name
             .chars()
             .all(|c| c.is_ascii_alphanumeric() || matches!(c, '-' | '_' | '.'))
+}
+
+fn is_tap(root: &Path) -> bool {
+    if !root.is_dir() {
+        return false;
+    }
+    if root.join("Formula").is_dir() || root.join("formula").is_dir() {
+        return true;
+    }
+    let Ok(entries) = std::fs::read_dir(root) else {
+        return false;
+    };
+    for entry in entries.flatten() {
+        let path = entry.path();
+        if !path.is_dir() {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name.starts_with('.') || name == "Formula" || name == "formula" {
+            continue;
+        }
+        if formula_file_in_dir(&path).is_some() {
+            return true;
+        }
+    }
+    false
+}
+
+fn formula_files(root: &Path) -> Result<Vec<PathBuf>> {
+    let mut files = Vec::new();
+    let mut seen = std::collections::HashSet::new();
+    if root.is_dir() {
+        for entry in std::fs::read_dir(root).at(root)? {
+            let entry = entry.at(root)?;
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let name = entry.file_name().to_string_lossy().to_string();
+            if name.starts_with('.') || name == "Formula" || name == "formula" {
+                continue;
+            }
+            if let Some(file) = formula_file_in_dir(&path) {
+                if seen.insert(file.clone()) {
+                    files.push(file);
+                }
+            }
+        }
+    }
+
+    // Legacy layout: a shared Formula/ directory with flat TOMLs and/or
+    // one directory per formula.
+    let legacy = if root.join("Formula").is_dir() {
+        root.join("Formula")
+    } else {
+        root.join("formula")
+    };
+    if legacy.is_dir() {
+        for entry in std::fs::read_dir(&legacy).at(&legacy)? {
+            let entry = entry.at(&legacy)?;
+            let path = entry.path();
+            let file = if path.is_file() && is_toml(&path) {
+                Some(path)
+            } else if path.is_dir() {
+                formula_file_in_dir(&path)
+            } else {
+                None
+            };
+            if let Some(file) = file {
+                if seen.insert(file.clone()) {
+                    files.push(file);
+                }
+            }
+        }
+    }
+    Ok(files)
+}
+
+fn formula_file_in_dir(dir: &Path) -> Option<PathBuf> {
+    let canonical = dir.join("formula.toml");
+    if canonical.is_file() {
+        return Some(canonical);
+    }
+    let mut candidates = Vec::new();
+    for entry in std::fs::read_dir(dir).ok()?.flatten() {
+        let path = entry.path();
+        if !path.is_file() || !is_toml(&path) {
+            continue;
+        }
+        let name = entry.file_name().to_string_lossy().to_string();
+        if name == "tap.toml" || name == "runtimes.toml" {
+            continue;
+        }
+        candidates.push(path);
+    }
+    if candidates.len() == 1 {
+        candidates.pop()
+    } else {
+        None
+    }
+}
+
+fn is_toml(path: &Path) -> bool {
+    path.extension().and_then(|s| s.to_str()) == Some("toml")
 }
 
 fn load_meta(path: &Path, fallback_name: &str) -> Result<TapMeta> {
@@ -737,5 +828,32 @@ mod tests {
         store.sync("demo-tap", &NoopReporter).unwrap();
         let formulas = store.formulas().unwrap();
         assert_eq!(formulas[0].loaded.formula.version(), "1.1.0");
+    }
+
+    #[test]
+    fn top_level_formula_folders_are_discovered() {
+        let dir = tempfile::tempdir().unwrap();
+        let paths = Paths::rooted(dir.path());
+        let tap = paths.taps().join("demo");
+        std::fs::create_dir_all(tap.join("demo/assets")).unwrap();
+        std::fs::write(
+            tap.join("tap.toml"),
+            "name = \"demo\"\ndescription = \"demo tap\"\n",
+        )
+        .unwrap();
+        std::fs::write(
+            tap.join("demo/formula.toml"),
+            "[formula]\nname = \"demo\"\nversion = \"1.0.0\"\n\n\
+             [[source]]\nurl = \"assets/a.bin\"\nsha256 = \"aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\"\n\n\
+             [[install.files]]\nfrom = \"a.bin\"\nto = \"drive_c/demo/a.bin\"\n",
+        )
+        .unwrap();
+
+        assert!(is_tap(&tap));
+        let store = TapStore::new(paths);
+        let formulas = store.formulas().unwrap();
+        assert_eq!(formulas.len(), 1);
+        assert_eq!(formulas[0].loaded.formula.name(), "demo");
+        assert_eq!(formulas[0].loaded.dir, tap.join("demo"));
     }
 }

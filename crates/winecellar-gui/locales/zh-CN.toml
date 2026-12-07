@@ -108,7 +108,7 @@
 "settings.repos" = "配方仓库"
 "settings.repos_hint" = "同步公开的 GitHub tap 后，配方会索引到本地，搜索无需联网。"
 "settings.official_repo" = "官方仓库"
-"settings.official_repo_hint" = "公开的 tap 配置（tap.toml + Formula/）。已指向官方仓库；同步后会索引到本地，也可以换成你自己的仓库。"
+"settings.official_repo_hint" = "公开的 tap 配置。每个配方一个文件夹，assets/patches 跟着配方走。已指向官方仓库；同步后会索引到本地，也可以换成你自己的仓库。"
 "settings.add_repo" = "添加其他仓库"
 "settings.add_repo_button" = "添加并同步"
 "settings.repo_url_placeholder" = "https://github.com/you/extra-taps"

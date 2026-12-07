@@ -1,18 +1,28 @@
 # Formula reference
 
-A formula is a TOML file inside a tap's `Formula/` directory. Formula fields are
-validated before anything is downloaded or installed.
+A formula lives in its own directory inside a tap. Formula fields are validated
+before anything is downloaded or installed.
 
 ## Tap layout
 
-A tap is a public directory (or git repository) with this structure:
+A tap is a public directory (or git repository) where every top-level directory
+is one formula, with its own assets and patches:
 
 ```
 tap.toml                 # public repository configuration
-Formula/*.toml           # formulas
-Formula/assets/          # files referenced by formulas
-Formula/patches/         # patch series
+hello-wine/
+  formula.toml           # formula metadata, sources, build, install, launcher
+  assets/                # files referenced by this formula only
+  patches/               # patch series for this formula only
+ra2-rust-ddraw/
+  formula.toml
+  assets/
 ```
+
+Asset and patch paths in `formula.toml` are relative to that formula's
+directory (`assets/ddraw.ini`, `patches/0001-hello.patch`). The app accepts the
+legacy flat `Formula/*.toml` layout for older taps, but new taps should use one
+folder per formula.
 
 ```toml
 # tap.toml

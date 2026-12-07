@@ -19,7 +19,7 @@ taps/official            bundled formulas (embedded into the binary)
 | `wine` | select the loader matching the prefix architecture; build the isolated Wine environment |
 | `bottle` | prefix metadata, runtime binding, create/adopt/list/remove |
 | `formula` | TOML schema, validation, path safety |
-| `tap` | public `tap.toml`, git-backed tap clone/pull, sync state, local formula index |
+| `tap` | public `tap.toml`, one folder per formula, git-backed clone/pull, sync state, local formula index |
 | `source` | download cache, SHA256, zip/tar extraction with traversal protection |
 | `patch` | ordered patch series, `patch` + `git apply` fallback |
 | `plan` | build step executor (argv steps by default, optional shell) |
