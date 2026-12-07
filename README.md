@@ -125,18 +125,18 @@ contain the game itself.
 
 ### Formula repositories
 
-`taps/official/` is the public layout of the official tap: `tap.toml` plus
-`Formula/*.toml`, assets and patches. Publish it as a GitHub repository and set
-that URL in **Settings → Formula repositories** (or `tap set-url official ...`).
-Pressing **Sync** clones/pulls the repository into
-`~/.local/share/winecellar/Taps/official`; the GUI then indexes all
-`Formula/*.toml` files locally, so formula search works offline. Additional
-repositories can be added by URL, synced, and removed in the same section.
+The official tap is published at https://github.com/colisys/winecellar-taps.
+`taps/official/` in this repository mirrors the public layout (`tap.toml` plus
+`Formula/*.toml`, assets and patches) and is embedded as an offline fallback.
+Pressing **Sync** in **Settings → Formula repositories** clones/pulls the
+published repository into `~/.local/share/winecellar/Taps/official`; the GUI
+then indexes all `Formula/*.toml` files locally, so formula search works
+offline. Additional repositories can be added by URL, synced, and removed in
+the same section.
 
 Local sync metadata (URL override, revision, last sync) is stored in an
 untracked `.winecellar-tap.toml` next to `tap.toml`, so syncing never dirties
-the git working tree. The default URL in the repository is a placeholder; it
-must be replaced with the real published repository.
+the git working tree.
 
 ## GUI
 
