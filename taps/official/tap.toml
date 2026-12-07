@@ -1,0 +1,7 @@
+# Public tap configuration.
+# This is the official WineCellar formula repository.
+name = "official"
+description = "WineCellar official formula repository"
+homepage = "https://github.com/colisys/winecellar-taps"
+url = "https://github.com/colisys/winecellar-taps"
+branch = "main"

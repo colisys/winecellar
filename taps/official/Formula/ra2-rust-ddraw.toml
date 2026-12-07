@@ -1,0 +1,43 @@
+[formula]
+name = "ra2-rust-ddraw"
+version = "0.3.6"
+description = "Rust/wgpu DirectDraw renderer for Red Alert 2 on Wine"
+homepage = "https://github.com/dsh0416/cnc-ddraw"
+# ddraw.dll is MIT-licensed upstream. This formula file is part of
+# WineCellar and is GPL-3.0-or-later.
+license = "MIT"
+depends_on = []
+
+[[source]]
+url = "https://github.com/dsh0416/cnc-ddraw/releases/download/v0.3.6/ddraw.dll"
+sha256 = "b7ca032acf726140253ff7f51b766aa02b5749b003aa476b4e36cd188041502d"
+filename = "ddraw.dll"
+
+[[build.steps]]
+kind = "copy"
+from = "assets/ddraw.ini"
+to = "ddraw.ini"
+
+[[install.files]]
+from = "ddraw.dll"
+to = "drive_c/Program Files/WESTWOOD/RA2YR/ddraw.dll"
+
+[[install.files]]
+from = "ddraw.ini"
+to = "drive_c/Program Files/WESTWOOD/RA2YR/ddraw.ini"
+
+[[install.registry]]
+key = "HKCU\\Software\\Wine\\DllOverrides"
+name = "ddraw"
+value = "native"
+value_type = "string"
+
+[launcher]
+id = "ra2"
+name = "Red Alert 2"
+name_zh = "红色警戒 2"
+exe = "C:\\Program Files\\WESTWOOD\\RA2YR\\ra2.exe"
+working_dir = "C:\\Program Files\\WESTWOOD\\RA2YR"
+icon = "assets/game.png"
+categories = ["Game"]
+startup_wm_class = "ra2.exe"

@@ -1,0 +1,11 @@
+# The published GPUI snapshots used by gpui-kit 0.12 (gpui-pre and gpui-fast)
+# rely on two std APIs that are still unstable in the installed nightly:
+#   - std::mem::DropGuard (drop_guard)
+#   - str::trim_prefix/trim_suffix (trim_prefix_suffix)
+# Inject the feature gates at the crate root instead of patching the registry
+# sources. This requires the nightly toolchain selected in rust-toolchain.toml.
+[build]
+rustflags = [
+    "-Zcrate-attr=feature(drop_guard)",
+    "-Zcrate-attr=feature(trim_prefix_suffix)",
+]

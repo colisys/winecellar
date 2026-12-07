@@ -1,0 +1,18 @@
+[package]
+name = "winecellar-gui"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "winecellar-gui"
+path = "src/main.rs"
+
+[dependencies]
+winecellar-core = { path = "../winecellar-core" }
+gpui-kit = { version = "=0.12.0", default-features = false, features = ["gpui-fast", "component", "assets", "x11"] }
+crossbeam-channel.workspace = true
+smol = "2"
+serde.workspace = true
+toml.workspace = true

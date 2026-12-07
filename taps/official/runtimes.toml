@@ -1,0 +1,33 @@
+# Portable Wine builds used by WineCellar.
+# Source: https://github.com/Kron4ek/Wine-Builds
+# Checksums come from the release's sha256sums.txt.
+#
+# In slow networks set WINE_CELLAR_GITHUB_MIRROR to a prefix such as
+# https://gh-proxy.com/ before downloading.
+
+[[runtime]]
+name = "wine-11.23-x86"
+version = "11.23"
+arch = "win32"
+url = "https://github.com/Kron4ek/Wine-Builds/releases/download/11.23/wine-11.23-x86.tar.xz"
+sha256 = "c1bc5acc7e676582d817f91e79c0c838d6ce3ea1ef690c343d1e4bdf01d26d8b"
+size = 59473396
+notes = "32-bit Wine for win32 prefixes; recommended for Red Alert 2"
+
+[[runtime]]
+name = "wine-11.23-amd64"
+version = "11.23"
+arch = "win64"
+url = "https://github.com/Kron4ek/Wine-Builds/releases/download/11.23/wine-11.23-amd64.tar.xz"
+sha256 = "88e3959f69191ac0931f595b80fdbfce5d1cd72c621bddba3e152d66ca8742c0"
+size = 100865136
+notes = "64-bit Wine for win64 prefixes"
+
+[[runtime]]
+name = "wine-11.23-amd64-wow64"
+version = "11.23"
+arch = "win64"
+url = "https://github.com/Kron4ek/Wine-Builds/releases/download/11.23/wine-11.23-amd64-wow64.tar.xz"
+sha256 = "9f5cda8a0f5f8ca0e08337fd133952ae49f0eddf9f63a6879ccec47cdfcc294d"
+size = 98499932
+notes = "64-bit Wine with WoW64; can run 32-bit applications in a 64-bit prefix"

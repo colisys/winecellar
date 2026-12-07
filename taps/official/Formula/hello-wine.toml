@@ -1,0 +1,26 @@
+[formula]
+name = "hello-wine"
+version = "1.0.0"
+description = "Minimal patch-based formula used to verify WineCellar"
+license = "GPL-3.0-or-later"
+depends_on = []
+
+[[source]]
+url = "assets/hello.txt"
+sha256 = "a7838164587e496fff3a2b36bf21724e98d83163e8d3e6e03f11609cd94cd7ff"
+filename = "hello.txt"
+
+[patches]
+series = ["patches/0001-hello.patch"]
+
+[[install.files]]
+from = "hello.txt"
+to = "drive_c/winecellar-hello/hello.txt"
+
+[launcher]
+id = "hello"
+name = "Hello Wine"
+name_zh = "你好 Wine"
+exe = "C:\\windows\\notepad.exe"
+args = ["C:\\winecellar-hello\\hello.txt"]
+categories = ["Utility"]
