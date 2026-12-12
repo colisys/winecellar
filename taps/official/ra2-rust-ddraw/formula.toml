@@ -1,6 +1,6 @@
 [formula]
 name = "ra2-rust-ddraw"
-version = "0.3.6"
+version = "0.3.7"
 description = "Rust/wgpu DirectDraw renderer for Red Alert 2 on Wine"
 homepage = "https://github.com/dsh0416/cnc-ddraw"
 # ddraw.dll is MIT-licensed upstream. This formula file is part of
@@ -9,8 +9,8 @@ license = "MIT"
 depends_on = []
 
 [[source]]
-url = "https://github.com/dsh0416/cnc-ddraw/releases/download/v0.3.6/ddraw.dll"
-sha256 = "b7ca032acf726140253ff7f51b766aa02b5749b003aa476b4e36cd188041502d"
+url = "https://github.com/dsh0416/cnc-ddraw/releases/download/v0.3.7/ddraw.dll"
+sha256 = "028d27213f4ff3605302d062f646f002b730048fca134c310aba1c778c797e62"
 filename = "ddraw.dll"
 
 [[build.steps]]
