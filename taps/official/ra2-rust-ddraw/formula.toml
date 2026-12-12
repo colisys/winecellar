@@ -32,6 +32,14 @@ name = "ddraw"
 value = "native"
 value_type = "string"
 
+# fcitx5 can attach an XIM input context to RA2 and consume Esc while it is
+# switching to Chinese input. Disable XIM for this game prefix.
+[[install.registry]]
+key = "HKCU\\Software\\Wine\\X11 Driver"
+name = "UseXIM"
+value = "N"
+value_type = "string"
+
 [launcher]
 id = "ra2"
 name = "Red Alert 2"
@@ -41,3 +49,6 @@ working_dir = "C:\\Program Files\\WESTWOOD\\RA2YR"
 icon = "assets/game.png"
 categories = ["Game"]
 startup_wm_class = "ra2.exe"
+
+[launcher.env]
+XMODIFIERS = "@im=none"
